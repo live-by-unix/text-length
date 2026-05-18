@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Text Length</title>
+<meta name="description" content="Estimate how long text takes to read based on your reading speed." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box
+}
+:root{
+--bg:#06070b;
+--panel:#10131b;
+--panel2:#171b25;
+--border:#262c3d;
+--text:#f5f7ff;
+--muted:#a5adbf;
+--accent:#7c5cff;
+--accent2:#5a39e6;
+--good:#27d07d;
+--shadow:0 20px 60px rgba(0,0,0,.45)
+}
+html,body{
+width:100%;
+min-height:100%;
+background:radial-gradient(circle at top,#171b29 0%,#06070b 60%);
+font-family:Inter,sans-serif;
+color:var(--text)
+}
+body{
+display:flex;
+justify-content:center;
+padding:40px 18px
+}
+.container{
+width:100%;
+max-width:1050px
+}
+.hero{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:30px;
+margin-bottom:26px;
+flex-wrap:wrap
+}
+.logo{
+display:flex;
+align-items:center;
+gap:14px
+}
+.logo-icon{
+width:60px;
+height:60px;
+border-radius:20px;
+background:linear-gradient(135deg,var(--accent),#9f8bff);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:28px;
+font-weight:800;
+box-shadow:0 12px 35px rgba(124,92,255,.35)
+}
+.hero h1{
+font-size:54px;
+font-weight:800;
+letter-spacing:-2px
+}
+.hero p{
+color:var(--muted);
+margin-top:8px;
+font-size:17px;
+max-width:560px;
+line-height:1.6
+}
+.card{
+background:rgba(16,19,27,.85);
+backdrop-filter:blur(12px);
+border:1px solid var(--border);
+border-radius:30px;
+padding:26px;
+box-shadow:var(--shadow)
+}
+.editor{
+display:grid;
+grid-template-columns:1.5fr .8fr;
+gap:24px
+}
+textarea{
+width:100%;
+min-height:460px;
+resize:vertical;
+background:var(--panel2);
+border:1px solid var(--border);
+border-radius:24px;
+padding:24px;
+font-size:17px;
+line-height:1.7;
+color:var(--text);
+outline:none;
+transition:.2s;
+font-family:Inter,sans-serif
+}
+textarea:focus{
+border-color:var(--accent);
+box-shadow:0 0 0 5px rgba(124,92,255,.15)
+}
+.side{
+display:flex;
+flex-direction:column;
+gap:18px
+}
+.box{
+background:var(--panel2);
+border:1px solid var(--border);
+border-radius:24px;
+padding:22px
+}
+.label{
+font-size:13px;
+font-weight:700;
+text-transform:uppercase;
+letter-spacing:.12em;
+color:var(--muted);
+margin-bottom:14px
+}
+.wpm-wrap{
+display:flex;
+align-items:center;
+gap:12px
+}
+#wpm{
+flex:1;
+appearance:none;
+height:10px;
+border-radius:999px;
+background:#23293a;
+outline:none
+}
+#wpm::-webkit-slider-thumb{
+appearance:none;
+width:24px;
+height:24px;
+border-radius:50%;
+background:var(--accent);
+cursor:pointer;
+border:3px solid white;
+box-shadow:0 4px 18px rgba(124,92,255,.5)
+}
+.wpm-number{
+min-width:92px;
+text-align:center;
+padding:14px 16px;
+border-radius:18px;
+background:#23293a;
+font-weight:800;
+font-size:18px
+}
+.primary{
+width:100%;
+border:none;
+border-radius:22px;
+padding:18px;
+font-size:17px;
+font-weight:800;
+cursor:pointer;
+background:linear-gradient(135deg,var(--accent),var(--accent2));
+color:white;
+transition:.2s;
+box-shadow:0 12px 30px rgba(124,92,255,.35)
+}
+.primary:hover{
+transform:translateY(-2px)
+}
+.result{
+text-align:center;
+padding:26px 10px
+}
+.result-time{
+font-size:56px;
+font-weight:800;
+letter-spacing:-2px;
+margin-bottom:8px
+}
+.result-sub{
+font-size:17px;
+color:var(--muted);
+line-height:1.5
+}
+.stats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:14px
+}
+.stat{
+background:#202534;
+border-radius:20px;
+padding:18px
+}
+.stat-value{
+font-size:28px;
+font-weight:800;
+margin-bottom:6px
+}
+.stat-label{
+font-size:13px;
+color:var(--muted);
+text-transform:uppercase;
+letter-spacing:.08em
+}
+.quick{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-top:16px
+}
+.quick button{
+border:none;
+background:#23293a;
+color:var(--text);
+padding:11px 14px;
+border-radius:14px;
+cursor:pointer;
+font-weight:700;
+transition:.2s
+}
+.quick button:hover{
+background:var(--accent)
+}
+.footer{
+margin-top:22px;
+text-align:center;
+color:var(--muted);
+font-size:14px
+}
+.glow{
+position:fixed;
+width:500px;
+height:500px;
+background:radial-gradient(circle,rgba(124,92,255,.16),transparent 70%);
+top:-120px;
+right:-120px;
+pointer-events:none
+}
+.glow2{
+position:fixed;
+width:400px;
+height:400px;
+background:radial-gradient(circle,rgba(39,208,125,.12),transparent 70%);
+bottom:-120px;
+left:-120px;
+pointer-events:none
+}
+@media(max-width:900px){
+.editor{
+grid-template-columns:1fr
+}
+.hero h1{
+font-size:42px
+}
+textarea{
+min-height:320px
+}
+}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="glow2"></div>
+
+<div class="container">
+<div class="hero">
+<div>
+<div class="logo">
+<div class="logo-icon">T</div>
+<div>
+<h1>Text Length</h1>
+<p>Paste or type text and instantly calculate how long it takes to read based on your reading speed.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card editor">
+<div>
+<textarea id="text" placeholder="Paste your text here...
+
+Example:
+This website calculates estimated reading time based on words per minute."></textarea>
+</div>
+
+<div class="side">
+
+<div class="box">
+<div class="label">Reading Speed</div>
+
+<div class="wpm-wrap">
+<input type="range" min="50" max="600" value="140" id="wpm">
+<div class="wpm-number"><span id="wpmValue">140</span> WPM</div>
+</div>
+
+<div class="quick">
+<button data-wpm="100">Slow</button>
+<button data-wpm="140">Average</button>
+<button data-wpm="220">Fast</button>
+<button data-wpm="350">Speed</button>
+</div>
+</div>
+
+<div class="box">
+<button class="primary" id="calculate">How Long?</button>
+</div>
+
+<div class="box result">
+<div class="result-time" id="time">0s</div>
+<div class="result-sub" id="summary">
+Enter text and press “How Long?”
+</div>
+</div>
+
+<div class="stats">
+<div class="stat">
+<div class="stat-value" id="words">0</div>
+<div class="stat-label">Words</div>
+</div>
+
+<div class="stat">
+<div class="stat-value" id="chars">0</div>
+<div class="stat-label">Characters</div>
+</div>
+
+<div class="stat">
+<div class="stat-value" id="minutes">0</div>
+<div class="stat-label">Minutes</div>
+</div>
+
+<div class="stat">
+<div class="stat-value" id="pages">0</div>
+<div class="stat-label">Pages</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div class="footer">
+Text Length 1.0
+</div>
+</div>
+
+<script>
+const text=document.getElementById("text")
+const wpm=document.getElementById("wpm")
+const wpmValue=document.getElementById("wpmValue")
+const calculate=document.getElementById("calculate")
+
+const time=document.getElementById("time")
+const summary=document.getElementById("summary")
+const words=document.getElementById("words")
+const chars=document.getElementById("chars")
+const minutes=document.getElementById("minutes")
+const pages=document.getElementById("pages")
+
+function formatTime(totalMinutes){
+const totalSeconds=Math.ceil(totalMinutes*60)
+
+if(totalSeconds<60){
+return totalSeconds+"s"
+}
+
+const hrs=Math.floor(totalSeconds/3600)
+const mins=Math.floor((totalSeconds%3600)/60)
+const secs=totalSeconds%60
+
+let out=""
+
+if(hrs>0){
+out+=hrs+"h "
+}
+
+if(mins>0){
+out+=mins+"m "
+}
+
+if(secs>0&&hrs===0){
+out+=secs+"s"
+}
+
+return out.trim()
+}
+
+function calculateTime(){
+const content=text.value.trim()
+
+const wordCount=content.length===0?0:content.split(/\s+/).filter(Boolean).length
+const charCount=content.length
+const currentWpm=parseInt(wpm.value)
+
+const totalMinutes=wordCount/currentWpm
+
+words.textContent=wordCount.toLocaleString()
+chars.textContent=charCount.toLocaleString()
+minutes.textContent=totalMinutes.toFixed(1)
+pages.textContent=(wordCount/500).toFixed(1)
+
+time.textContent=formatTime(totalMinutes)
+
+if(wordCount===0){
+summary.textContent="Enter text and press “How Long?”"
+return
+}
+
+summary.textContent=`At ${currentWpm} words per minute, this text takes about ${formatTime(totalMinutes)} to read.`
+}
+
+wpm.addEventListener("input",()=>{
+wpmValue.textContent=wpm.value
+calculateTime()
+})
+
+calculate.addEventListener("click",calculateTime)
+
+text.addEventListener("input",calculateTime)
+
+document.querySelectorAll(".quick button").forEach(button=>{
+button.addEventListener("click",()=>{
+wpm.value=button.dataset.wpm
+wpmValue.textContent=button.dataset.wpm
+calculateTime()
+})
+})
+
+text.value=`Reading speed varies from person to person, but the average adult reads at roughly 140 words per minute. This tool estimates how long a piece of text will take to read based on your selected reading speed.`
+
+calculateTime()
+</script>
+</body>
+</html>
